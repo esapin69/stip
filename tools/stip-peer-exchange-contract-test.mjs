@@ -46,3 +46,14 @@ test('subscribed ICS remains based on canonical planning with change timestamps'
   assert.match(ics,/changedAt/);
   assert.match(ics,/LAST-MODIFIED/);
 });
+
+
+test('personal ICS uses existing history columns and a stable shift UID',()=>{
+  const ics=file('supabase/functions/stip-calendar/index.ts');
+  const history=ics.split('\n').find(line=>line.includes("db.from('stip_planning_change_history')"));
+  assert.ok(history);
+  assert.ok(history.includes(".order('change_date').order('applied_at')"));
+  assert.ok(!history.includes(".order('date_debut')"));
+  const uid='stip-work-${a.id}-${r.date}@esapin.com';
+  assert.equal(ics.split(uid).length-1,2);
+});
