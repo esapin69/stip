@@ -121,7 +121,7 @@ async function personal(a:any,shared=false){
     db.from('stip_agent_agenda_items').select('*').eq('agent_id',a.id).eq('status','active').gte('event_date',start).lte('event_date',end).order('event_date').order('start_time'),
     db.from('formations').select('id,source_key,agent_source_key,intitule,date_debut,date_fin,lieu,statut,updated_at,last_seen_at,horaire').gte('date_fin',start+'T00:00:00Z').lte('date_debut',end+'T23:59:59Z').order('date_debut'),
     db.from('stagiaires').select('id,nom,prenom,date_debut,date_fin,horaires,referent,updated_at,last_seen_at').gte('date_fin',start).lte('date_debut',end),
-    db.from('stip_planning_change_history').select('change_date,applied_at').eq('agent_id',a.id).eq('effective',true).gte('change_date',start).lte('change_date',end).order('date_debut')
+    db.from('stip_planning_change_history').select('change_date,applied_at').eq('agent_id',a.id).eq('effective',true).gte('change_date',start).lte('change_date',end).order('change_date').order('applied_at')
   ]);
   if(pe)throw pe;if(me)throw me;if(fe)throw fe;if(se)throw se;if(he)throw he;
   const manualStamps=new Map((history||[]).map((x:any)=>[x.change_date,x.applied_at]));
