@@ -1,0 +1,21 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:8765/arena.html');
+ await p.getByRole('button',{name:'Lancer la mission'}).click();
+ await p.locator('#answer').fill('Je comprends que vous êtes débordés. La mission indique un lit à barreaux ; ce berceau est interdit au transport.');
+ await p.getByRole('button',{name:'Envoyer'}).click();
+ await p.locator('#answer').fill('Vérifions une poussette adaptée. Sinon Patient pas prêt et retour en régulation dans 15 minutes.');
+ await p.getByRole('button',{name:'Envoyer'}).click();
+ await p.getByRole('button',{name:'Découvrir le débriefing'}).click();
+ assert(await p.getByText('Le dialogue idéal').isVisible());
+ await p.screenshot({path:'arena/mobile-debrief.png',fullPage:true});
+ await p.getByRole('button',{name:'Inverser les rôles'}).click();
+ assert(await p.locator('.role-head').getByText('Soignant').isVisible());
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await p.screenshot({path:'arena/mobile-game.png',fullPage:true});
+ assert.deepEqual(errs,[]);
+ await browser.close();console.log('Parcours solo mobile + inversion + dialogue idéal : OK');
+})().catch(e=>{console.error(e);process.exit(1)});
